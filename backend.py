@@ -54,7 +54,20 @@ def hospital_chat(question):
     {question}
     """
 
-    response = llm.invoke(prompt)
+response = llm.invoke(prompt)
 
-    return response.content, docs
+# Extract plain text from Gemini response
+if isinstance(response.content, str):
+    answer = response.content
 
+elif isinstance(response.content, list):
+    answer = "\n".join(
+        item["text"]
+        for item in response.content
+        if isinstance(item, dict) and item.get("type") == "text"
+    )
+
+else:
+    answer = str(response.content)
+
+return answer, docs
